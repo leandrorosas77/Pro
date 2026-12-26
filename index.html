@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chama o Profissional</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:light;--bg:#eef2f4;--card:#fff;--ink:#14232e;--mut:#526570;--acc:#f5b700;--line:#cbd6dc}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101b23;--card:#1a2a35;--ink:#eef4f6;--mut:#a3b6c0;--line:#324652}}
+body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:520px;margin:auto}
+h1{font-size:1.7rem;margin:0 0 12px;border-bottom:6px solid var(--acc);padding-bottom:8px}
+input,select,textarea,button{box-sizing:border-box;width:100%;font:inherit;padding:11px;margin:5px 0;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+button{background:var(--acc);color:#14232e;border:0;font-weight:700}
+article{background:var(--card);border-left:5px solid var(--acc);padding:12px;margin:10px 0}
+small{color:var(--mut)}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Chama o Profissional</h1>
+
+<section id="busca">
+<select id="servico" aria-label="Serviço">
+<option value="">Todos os serviços</option>
+<option>Eletricista</option><option>Bombeiro hidráulico</option><option>Pintor</option><option>Pedreiro</option>
+</select>
+<input id="bairro" placeholder="Filtrar por bairro" aria-label="Bairro">
+<div id="lista"></div>
+</section>
+
+<section id="pedido" hidden>
+<h2 id="quem"></h2>
+<form id="form">
+<textarea name="problema" rows="4" placeholder="Descreva o problema" required></textarea>
+<input name="endereco" placeholder="Endereço" required>
+<input name="quando" placeholder="Melhor dia e horário" required>
+<button>Simular pedido</button>
+</form>
+<button id="voltar">Voltar à lista</button>
+<p id="aviso" role="status"></p>
+</section>
+</main>
+<script>
+// Dados fictícios: depois virão do seu servidor
+const pros=[
+ {nome:"Profissional Exemplo 1",tipo:"Eletricista",bairro:"Centro"},
+ {nome:"Profissional Exemplo 2",tipo:"Bombeiro hidráulico",bairro:"Jardim América"},
+ {nome:"Profissional Exemplo 3",tipo:"Pintor",bairro:"Centro"},
+ {nome:"Profissional Exemplo 4",tipo:"Pedreiro",bairro:"Vila Nova"}
+];
+const $=id=>document.getElementById(id);
+window.Telegram?.WebApp?.ready();
+window.Telegram?.WebApp?.expand();
+
+function listar(){
+  const s=$("servico").value, b=$("bairro").value.trim().toLowerCase();
+  const achados=pros.filter(p=>(!s||p.tipo===s)&&p.bairro.toLowerCase().includes(b));
+  $("lista").innerHTML=achados.map(p=>`<article><strong>${p.nome}</strong><br><small>${p.tipo}, ${p.bairro}</small><button data-n="${p.nome}">Pedir orçamento</button></article>`).join("")
+    ||"<p>Ninguém encontrado. Tente outro bairro ou serviço.</p>";
+}
+function tela(pedido){$("busca").hidden=pedido;$("pedido").hidden=!pedido}
+$("servico").onchange=$("bairro").oninput=listar;
+$("lista").onclick=e=>{
+  const n=e.target.dataset.n;
+  if(!n)return;
+  $("quem").textContent="Orçamento com "+n;
+  $("aviso").textContent="";
+  $("form").reset();
+  tela(true);
+};
+$("voltar").onclick=()=>tela(false);
+$("form").onsubmit=e=>{
+  e.preventDefault();
+  $("aviso").textContent="Simulação concluída. Nada foi enviado, pois ainda falta ligar o servidor.";
+};
+listar();
+</script>
+</body>
+</html>
