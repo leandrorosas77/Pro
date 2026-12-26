@@ -25,6 +25,7 @@ article{background:var(--card);border-left:5px solid #f5b700;padding:12px;margin
 </select>
 <input id="bairro" placeholder="Filtrar por bairro" aria-label="Bairro">
 <div id="lista">Carregando...</div>
+<button id="souPro">Sou profissional: quero me cadastrar</button>
 <p id="meuid"></p>
 </section>
 <section id="pedido" hidden>
@@ -32,12 +33,26 @@ article{background:var(--card);border-left:5px solid #f5b700;padding:12px;margin
 <form id="form">
 <textarea name="problema" rows="4" maxlength="500" placeholder="Descreva o problema" required></textarea>
 <input name="endereco" maxlength="500" placeholder="Endereço" required>
-<input name="telefone" type="tel" maxlength="30" placeholder="Telefone para contato" required>
+<input name="telefone" type="tel" maxlength="30" placeholder="Telefone com DDD" required>
 <input name="quando" maxlength="200" placeholder="Melhor dia e horário" required>
+<p>Seu nome, telefone e endereço serão enviados ao profissional.</p>
 <button id="enviar">Enviar pedido</button>
 </form>
 <button id="voltar">Voltar à lista</button>
 <p id="aviso" role="status"></p>
+</section>
+<section id="cadastro" hidden>
+<h2>Cadastro de profissional</h2>
+<form id="formPro">
+<input name="nome" maxlength="80" placeholder="Seu nome" required>
+<select name="tipo" aria-label="Serviço"><option>Eletricista</option><option>Bombeiro hidráulico</option><option>Pintor</option><option>Pedreiro</option></select>
+<input name="bairro" maxlength="80" placeholder="Bairro que atende" required>
+<input name="telefone" type="tel" maxlength="20" placeholder="Telefone com DDD" required>
+<p>Seu nome, serviço e bairro aparecerão para os clientes após a aprovação.</p>
+<button>Enviar cadastro</button>
+</form>
+<button id="voltar2">Voltar à lista</button>
+<p id="avisoPro" role="status"></p>
 </section>
 <script>
 const API="https://payfohzwnxtxvupmxlcr.supabase.co/functions/v1/swift-service";
@@ -75,6 +90,18 @@ $("form").onsubmit=async e=>{
     e.target.reset(); $("aviso").textContent="Pedido enviado.";
   }catch(err){$("aviso").textContent=err.message}
   $("enviar").disabled=false;
+};
+const cad=v=>{$("busca").hidden=v;$("cadastro").hidden=!v;$("avisoPro").textContent=""};
+$("souPro").onclick=()=>cad(true);
+$("voltar2").onclick=()=>cad(false);
+$("formPro").onsubmit=async e=>{
+  e.preventDefault();
+  const bt=e.target.querySelector("button"); bt.disabled=true;
+  try{
+    await chamar({...Object.fromEntries(new FormData(e.target)),acao:"cadastrar"});
+    e.target.reset(); $("avisoPro").textContent="Cadastro enviado. Aguarde a aprovação.";
+  }catch(err){$("avisoPro").textContent=err.message}
+  bt.disabled=false;
 };
 chamar({acao:"listar"}).then(j=>{pros=j.lista;$("meuid").textContent="Seu ID do Telegram: "+j.meuId;listar()})
   .catch(err=>$("lista").textContent=err.message);
